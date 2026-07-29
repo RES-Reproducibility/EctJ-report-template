@@ -1,15 +1,33 @@
 ---
-title: "EctJ Reproducibility Report"
-format: 
-    html: default
+title: "Econometrics Journal Reproducibility Report"
+format:
+    html:
+        toc: true
+        title-block-banner: "#EBA900"
+        title-block-banner-color: "#000000"
     odt: default
-    docx: default
+    docx:
+        reference-doc: docx-template.docx
+    typst: default
 editor: source
 date: today
 date-format: long
+filters:
+    - at: post-finalize
+      path: suppress-titleblock.lua
 ---
 
-![](banner.png){fig-align="top"}
+![](img/banner.png){fig-align="top" width="100%"}
+
+```{=openxml}
+<w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr><w:r><w:t>Econometrics Journal Reproducibility Report</w:t></w:r></w:p>
+<w:p><w:pPr><w:pStyle w:val="Subtitle"/></w:pPr><w:r><w:t>{{< meta date >}}</w:t></w:r></w:p>
+```
+
+```{=typst}
+#align(center)[#block(inset: 2em)[#text(weight: "bold", size: 1.5em)[Econometrics Journal Reproducibility Report]]]
+#align(center)[#block(inset: 1em)[{{< meta date >}}]]
+```
 
 
 
@@ -18,24 +36,31 @@ date-format: long
 | MS Number   | YYYY-LONG-ALPHANUMERIC  |
 |-------------|-------------------------|
 | Author(s)   | Author 1, Author 2      |
-| Paper Title | Title Title Title Title |
+| Paper Title | Insert paper title here |
 
-## Folder Structure and `ReadMe`
+## Metadata Check
+
+### Folder Structure and `ReadMe`
 
 -   [ ] Folder structure is correct, i.e. it looks like
 
-    ```         
-    |- 1 Paper
-    |- 2 Appendices
-    |- 3 Replication package
-    |- 4 Confidential data not for publication
+    ```
+    ├── 1-paper
+    ├── 2-onlineappendix
+    ├── 3-replication-package.zip
+    └── 4-confidential-data-not-for-publication.zip  (Optional)
     ```
 
-The folder `3 Replication package` contains a `ReadMe` file, which is  adequate and includes **all** of the following items:
+The `ReadMe` is adequate and includes **all** of the following items:
 
 -   [ ] It is in PDF format.
 -   [ ] Description of the content of the replication package.
--   [ ] Data availability statement (description of the origin of the data and how to obtain access to them)
+-   [ ] Data availability statement (description of the origin of all *raw* data and how to obtain access to them)
+-   [ ] A Statement about Rights (as relevant):
+
+    > 1. I certify that the author(s) of the manuscript have legitimate access to and permission to use the data used in this manuscript.
+    > 2. I certify that the author(s) of the manuscript have documented permission to redistribute/publish the data contained within this replication package. Appropriate permissions are documented in the LICENSE.txt file (if applicable).
+
 -   [ ] Precise instructions on how to run the code
 -   [ ] Indications on where to find the output saved/displayed.
 -   [ ] Software used (including software version + OS).
@@ -43,7 +68,7 @@ The folder `3 Replication package` contains a `ReadMe` file, which is  adequate 
 -   [ ] Expected running time (even if it is a few seconds).
 -   [ ] Data citations.
 
-## Data Citations
+### Data Citations
 
 Are the data correctly cited:
 
@@ -51,9 +76,26 @@ Are the data correctly cited:
 -   [ ] In the `ReadMe`.
 -   [ ] Not applicable (the paper is not empirical).
 
-## Used Datasets
+Is the source of each dataset clearly documented, i.e. a DOI where available, or otherwise a full and verifiable citation to the raw data including an access date if web-based?
 
-*Check one of the mutually exclusive boxes at the first level. Then, check all applicable sub-boxes of that choice.*
+-   [ ] Yes.
+-   [ ] No.
+
+::: {.callout-warning}
+**If no:** please list below the datasets whose source is not clearly documented. Remove this callout prior to sending the report.
+:::
+
+Datasets with unclear sourcing:
+
+| Dataset | Source / Citation | Notes |
+|---------|--------------------|-------|
+|         |                    |       |
+|         |                    |       |
+|         |                    |       |
+
+### Used Datasets
+
+*Check all applicable boxes.*
 
 -   [ ] Empirical with available data.
     -   [ ] All raw datasets are included (main text and appendices, including online), along with the cleaning and analysis codes.
@@ -67,26 +109,39 @@ Are the data correctly cited:
     -   [ ] All raw datasets are included (main text and appendices, including online), along with the cleaning and analysis codes.
     -   [ ] A copy of all datasets in non-proprietary format (ASCII, csv,etc.) is included.
 
-    Also, the following documents are included (if these files are part of the paper or of an appendix, the authors should have copied them again in a separate document included in the replication package): 
-    - \[ \] A PDF copy of the IRB approval. 
-    - \[ \] A PDF document outlining the design of the experiment, including information on the selection and eligibility of participants. 
-    - \[ \] A PDF copy of the instructions given to participants in both original language and an English translation. 
+    Also, the following documents are included (if these files are part of the paper or of an appendix, the authors should have copied them again in a separate document included in the replication package):
+    - \[ \] A PDF copy of the IRB approval.
+    - \[ \] A PDF document outlining the design of the experiment, including information on the selection and eligibility of participants.
+    - \[ \] A PDF copy of the instructions given to participants in both original language and an English translation.
     - \[ \] Raw data collected from the experiment, including a copy in non-proprietary format (ASCII, csv, etc.).
 
 
-## Does it Run Through?
+## Reproducibility Checks
+
+Replicator's computational setup:
+
+1. Operating System (e.g. _Windows 10_ or _Mac OS 13.4_ or _nuvolos_):
+2. CPU (e.g. _Apple M1 Pro_ or _Intel Core i7_):
+3. RAM (e.g. _16 GB_):
+4. Software version (e.g. _Stata 18  MP_ or _R 4.5.2_ or _Matlab 2025a_ etc):
+
+## Does the package run through?
 
 -   [ ] Yes.
 -   [ ] No.
 
-*If no, please provide comments here. Please be polite.*
+::: {.callout-warning}
+**If no:** please provide comments here. Remove this callout prior to sending the report.
+:::
 
 ## Does it produce the results in the paper?
 
 -   [ ] Yes.
 -   [ ] No.
 
-*If no, please provide comments here. Please be polite.*
+::: {.callout-warning}
+**If no:** please provide comments here. Inserting screenshots or textual output from the package next to expected output from the paper is helpful for authors, so please consider including this here. Remove this callout prior to sending the report.
+:::
 
 
 
@@ -94,5 +149,5 @@ Are the data correctly cited:
 
 <!-- don't edit below this line please -->
 
-<div style="text-align: right"> EJ reporting template: `{{< var version >}}`
+<div style="text-align: right"> EctJ reporting template: `{{< var version >}}`
  </div>

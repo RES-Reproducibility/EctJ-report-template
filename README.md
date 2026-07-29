@@ -1,6 +1,6 @@
 # RES Reproducibility Template Repository
 
-![](banner.png)
+![](img/banner.png)
 
 > This repo is the template for reproducibility checks at the Royal Economic Society Journals.
 
@@ -11,7 +11,7 @@
 
 ## Which Template to use?
 
-1. You can directly edit the source file (`.qmd`), which is in *quarto* format in Rstudio. Basically markdown. In that case dit the `EJ-report.qmd` file in RStudio. click on *render* to see the current output.
+1. You can directly edit the source file (`.qmd`), which is in *quarto* format in Rstudio. Basically markdown. In that case edit the `EctJ-report.qmd` file in RStudio. click on *render* to see the current output.
 2. You can edit the corresponding `.docx` file in MS Word if you prefer
 3. You can edit the corresponding `.odt` file in OpenOffice if you prefer
 
