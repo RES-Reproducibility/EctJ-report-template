@@ -6,3 +6,9 @@
 EctJ-report_files
 
 /.quarto/
+
+# form workflow
+!workflow/form-template.html
+/forms/
+/reports/
+__pycache__/

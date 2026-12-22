@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EctJ Reproducibility Report</title>
+<style>
+  :root {
+    --bg: #f7f6f1;
+    --paper: #ffffff;
+    --cream: #fbefc8;
+    --brand: #eba900;
+    --ink: #1d1d1b;
+    --muted: #6b6a63;
+    --line: #dcd9c8;
+    --accent: #8a6d1f;
+    --accent-ink: #ffffff;
+    --bee: #f2b93b;
+    --warn-bg: #fff4d6;
+    --warn-line: #e5c56b;
+    --err: #a3261b;
+    --ok: #2f6b3a;
+    --radius: 6px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 80px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--sans); }
+  header.top {
+    position: sticky; top: 0; z-index: 10; background: var(--brand);
+    border-bottom: 1px solid var(--line);
+  }
+  .top-inner { max-width: 880px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .brand { font-family: var(--serif); letter-spacing: .18em; font-size: 13px; text-transform: uppercase; flex: 1 1 auto; min-width: 0; }
+  .brand b { display: block; letter-spacing: 0; text-transform: none; font-size: 16px; font-family: var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .status { font-size: 12px; color: var(--ink); }
+  .status.bad { color: var(--err); }
+  .progress { font-size: 12px; color: var(--ink); }
+  button { font: inherit; cursor: pointer; border-radius: var(--radius); border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 6px 12px; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  button.small { padding: 2px 8px; font-size: 13px; }
+  button.link { border: none; background: none; color: var(--err); padding: 2px 4px; font-size: 13px; }
+  main { max-width: 880px; margin: 0 auto; padding: 16px 16px 120px; }
+  .banner { margin: 8px 0 16px; padding: 10px 14px; border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: var(--radius); font-size: 14px; }
+  .banner.err { border-color: var(--err); background: #fbe9e7; }
+  section.card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin: 16px 0; }
+  section.card > h2 { margin: 0 0 12px; font-family: var(--serif); font-weight: normal; font-size: 22px; }
+  h3 { margin: 22px 0 8px; font-size: 16px; }
+  .field { margin: 12px 0; }
+  .field > label.lbl, fieldset > legend, .lbl { display: block; font-weight: 600; margin-bottom: 4px; }
+  .req::after { content: " *"; color: var(--err); }
+  .hint { color: var(--muted); font-size: 13px; margin: 0 0 6px; }
+  input[type=text], textarea { width: 100%; font: inherit; padding: 7px 9px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; color: var(--ink); }
+  input[type=text]:focus, textarea:focus, .zone:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  input[readonly] { background: var(--bg); color: var(--muted); }
+  textarea { min-height: 90px; resize: vertical; }
+  textarea.code { font-family: var(--mono); font-size: 13px; min-height: 120px; white-space: pre; }
+  .ident { display: grid; grid-template-columns: 140px 1fr; gap: 8px 12px; align-items: center; }
+  .ident label { font-weight: 600; }
+  @media (max-width: 560px) { .ident { grid-template-columns: 1fr; } }
+  .check { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; }
+  .check input { margin-top: 4px; flex: none; width: 16px; height: 16px; accent-color: var(--accent); }
+  .why { margin: 2px 0 8px 24px; }
+  .why textarea { min-height: 0; font-size: 14px; padding: 5px 8px; background: #fcfbf6; }
+  .children { margin-left: 26px; padding-left: 10px; border-left: 2px solid var(--cream); }
+  .note { margin: 8px 0; }
+  .note pre, .md pre { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; overflow-x: auto; font-family: var(--mono); font-size: 13px; }
+  .note blockquote { margin: 6px 0; padding: 4px 12px; border-left: 3px solid var(--line); color: var(--muted); }
+  .note p { margin: 4px 0; }
+  code { font-family: var(--mono); font-size: .92em; background: var(--bg); padding: 0 3px; border-radius: 3px; }
+  fieldset { border: none; padding: 0; margin: 14px 0; }
+  .radios { display: flex; gap: 18px; }
+  .radios label { display: flex; gap: 6px; align-items: center; }
+  .radios input { accent-color: var(--accent); width: 16px; height: 16px; }
+  .followup { margin: 10px 0 0; padding: 12px 14px; background: #fcfbf6; border: 1px dashed var(--warn-line); border-radius: var(--radius); }
+  table.rows { width: 100%; border-collapse: collapse; }
+  table.rows th { text-align: left; font-size: 13px; color: var(--muted); font-weight: 600; padding: 4px; }
+  table.rows td { padding: 3px 4px; vertical-align: top; }
+  .tablewrap { overflow-x: auto; }
+  .zone { border: 2px dashed var(--line); border-radius: var(--radius); padding: 10px; background: #fff; min-height: 64px; }
+  .zone.drag { border-color: var(--accent); background: var(--cream); }
+  .zone .zone-help { color: var(--muted); font-size: 13px; text-align: center; padding: 6px; }
+  .thumbs { display: flex; flex-direction: column; gap: 10px; }
+  .thumb { border: 1px solid var(--line); border-radius: var(--radius); padding: 6px; background: var(--bg); }
+  .thumb img { display: block; max-width: 100%; max-height: 360px; margin: 0 auto 6px; background: #fff; }
+  .thumb .row { display: flex; gap: 6px; align-items: center; }
+  .disc { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin: 12px 0; background: var(--paper); }
+  .disc-head { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .disc-head .num { font-weight: 700; white-space: nowrap; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 680px) { .pair { grid-template-columns: 1fr; } }
+  .side { min-width: 0; }
+  .side textarea { min-height: 70px; margin-top: 6px; }
+  dialog { border: 1px solid var(--line); border-radius: var(--radius); max-width: 560px; width: calc(100% - 32px); }
+  dialog::backdrop { background: rgba(0,0,0,.3); }
+  dialog ul { padding-left: 20px; }
+  .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
+  .missing { outline: 2px solid var(--err); outline-offset: 2px; border-radius: var(--radius); }
+  footer { text-align: right; color: var(--muted); font-size: 12px; margin-top: 24px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">The Econometrics Journal<b id="hdr-title">Reproducibility Report</b></div>
+    <span class="progress" id="progress"></span>
+    <span class="status" id="status">Not saved yet</span>
+    <button id="btn-import" type="button" title="Load a submission zip, e.g. to continue on another computer">Import…</button>
+    <button id="btn-export" class="primary" type="button">Download submission</button>
+    <input id="file-import" type="file" accept=".zip,application/zip" class="hidden">
+  </div>
+</header>
+<main>
+  <div id="banners"></div>
+  <div id="form"></div>
+  <footer id="footer"></footer>
+</main>
+
+<dialog id="dlg-missing">
+  <h3 style="margin-top:0">Some required answers are missing</h3>
+  <ul id="missing-list"></ul>
+  <p class="hint">You can download now and finish later (import the zip to continue), but please complete these before sending it to the Data Editor.</p>
+  <div class="actions">
+    <button type="button" data-close="cancel">Go back</button>
+    <button type="button" class="primary" data-close="ok">Download anyway</button>
+  </div>
+</dialog>
+
+<script id="schema" type="application/json">__SCHEMA__</script>
+<script id="prefill" type="application/json">__PREFILL__</script>
+<script>
+"use strict";
+(function () {
+  // ---------- bootstrap ----------
+  function readJSON(id) {
+    var t = document.getElementById(id).textContent.trim();
+    if (t === "__SCHEMA__" || t === "__PREFILL__") return null;
+    return JSON.parse(t);
+  }
+  var SCHEMA = readJSON("schema");
+  var PREFILL = readJSON("prefill") || {};
+  var PRE_VALUES = PREFILL.values || {};
+  var formEl = document.getElementById("form");
+  var bannersEl = document.getElementById("banners");
+
+  function banner(html, cls) {
+    var d = document.createElement("div");
+    d.className = "banner" + (cls ? " " + cls : "");
+    d.innerHTML = html;
+    bannersEl.appendChild(d);
+    return d;
+  }
+
+  if (!SCHEMA) {
+    banner("This is the blank template. Generate a form for a package with <code>python3 workflow/prefill.py</code>.", "err");
+    document.getElementById("btn-export").disabled = true;
+    return;
+  }
+
+  // ---------- state ----------
+  var state = { answers: {}, images: {} };   // images: id -> Blob
+  var urlCache = {};
+  var CASE_ID = PREFILL.case_id || "";   // e.g. Lastname-20250972-R1: names the submission zip
+  var DRAFT_KEY = CASE_ID ? "draft:" + CASE_ID
+                          : "draft:" + (PRE_VALUES.ms_number || "unnamed") + ":" + (PRE_VALUES.round || "");
+
+  // ---------- tiny DOM / markdown helpers ----------
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      var v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k === "html") el.innerHTML = v;
+      else if (k.slice(0, 2) === "on") el.addEventListener(k.slice(2), v);
+      else if (k === "value") el.value = v;
+      else if (k === "checked") el.checked = v;
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (var i = 2; i < arguments.length; i++) {
+      var c = arguments[i];
+      if (c == null || c === false) continue;
+      if (Array.isArray(c)) c.forEach(function (x) { if (x) el.appendChild(typeof x === "string" ? document.createTextNode(x) : x); });
+      else el.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    }
+    return el;
+  }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function mdInline(s) {
+    var parts = String(s).split(/(`[^`]*`)/);
+    return parts.map(function (p) {
+      if (/^`[^`]*`$/.test(p)) return "<code>" + esc(p.slice(1, -1)) + "</code>";
+      return esc(p).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\*([^*]+)\*/g, "<i>$1</i>");
+    }).join("");
+  }
+  function mdBlock(s) {
+    var out = [], lines = String(s).split("\n"), i = 0;
+    while (i < lines.length) {
+      var l = lines[i];
+      if (/^```/.test(l)) {
+        var buf = []; i++;
+        while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]);
+        i++; out.push("<pre>" + esc(buf.join("\n")) + "</pre>"); continue;
+      }
+      if (/^>/.test(l)) {
+        var q = [];
+        while (i < lines.length && /^>/.test(lines[i])) q.push("<p>" + mdInline(lines[i++].replace(/^>\s?/, "")) + "</p>");
+        out.push("<blockquote>" + q.join("") + "</blockquote>"); continue;
+      }
+      if (l.trim()) out.push("<p>" + mdInline(l) + "</p>");
+      i++;
+    }
+    return out.join("");
+  }
+
+  // ---------- schema walking ----------
+  function walk(items, fn, parentVisible) {
+    (items || []).forEach(function (it) {
+      if (it.editor_only) return;
+      var visible = parentVisible !== false && !(it.hide_if && state.answers[it.hide_if]);
+      fn(it, visible);
+      if (it.children) walk(it.children, fn, visible && !!state.answers[it.id]);
+      if (it.followup) walk(it.followup.items, fn, visible && state.answers[it.id] === it.followup.when);
+    });
+  }
+  function allItems(fn) { SCHEMA.sections.forEach(function (s) { walk(s.items, fn); }); }
+  function labelText(it) { return (it.label || it.id).replace(/[`*]/g, ""); }
+
+  function isAnswered(it) {
+    var v = state.answers[it.id];
+    if (it.type === "text" || it.type === "textarea") return !!(v && String(v).trim());
+    if (it.type === "choice") return !!v;
+    return true;
+  }
+  function missingRequired() {
+    var miss = [];
+    allItems(function (it, visible) { if (visible && it.required && !isAnswered(it)) miss.push(it); });
+    return miss;
+  }
+  function updateProgress() {
+    var total = 0, done = 0;
+    allItems(function (it, visible) { if (visible && it.required) { total++; if (isAnswered(it)) done++; } });
+    document.getElementById("progress").textContent = done + "/" + total + " required answered";
+  }
+
+  // ---------- persistence (IndexedDB) ----------
+  var dbp = null;
+  function db() {
+    if (!dbp) dbp = new Promise(function (res, rej) {
+      var r = indexedDB.open("ectj-report-form", 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore("drafts"); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+    return dbp;
+  }
+  function dbGet(key) {
+    return db().then(function (d) {
+      return new Promise(function (res, rej) {
+        var r = d.transaction("drafts").objectStore("drafts").get(key);
+        r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); };
+      });
+    });
+  }
+  function dbPut(key, val) {
+    return db().then(function (d) {
+      return new Promise(function (res, rej) {
+        var tx = d.transaction("drafts", "readwrite");
+        tx.objectStore("drafts").put(val, key);
+        tx.oncomplete = function () { res(); }; tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  }
+  var saveTimer = null;
+  var statusEl = document.getElementById("status");
+  function save() {
+    updateProgress();
+    clearTimeout(saveTimer);
+    statusEl.textContent = "Saving…"; statusEl.classList.remove("bad");
+    saveTimer = setTimeout(function () {
+      gcImages();
+      dbPut(DRAFT_KEY, { answers: state.answers, images: state.images, savedAt: Date.now() })
+        .then(function () {
+          statusEl.textContent = "Saved in this browser " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        })
+        .catch(function () {
+          statusEl.textContent = "Autosave unavailable: download to keep your work";
+          statusEl.classList.add("bad");
+        });
+    }, 400);
+  }
+
+  // ---------- images ----------
+  function newId() { return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function imgURL(id) {
+    if (!urlCache[id] && state.images[id]) urlCache[id] = URL.createObjectURL(state.images[id]);
+    return urlCache[id];
+  }
+  function normalizeImage(file) {
+    // Re-encode as PNG, capping width, so the renderer only ever sees sane PNGs.
+    var MAXW = 1800;
+    return createImageBitmap(file).then(function (bmp) {
+      var scale = Math.min(1, MAXW / bmp.width);
+      var c = document.createElement("canvas");
+      c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+      var ctx = c.getContext("2d");
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(bmp, 0, 0, c.width, c.height);
+      return new Promise(function (res) { c.toBlob(function (b) { res(b); }, "image/png"); });
+    });
+  }
+  function addImages(files, list) {
+    var imgs = Array.prototype.filter.call(files, function (f) { return f && /^image\//.test(f.type); });
+    if (!imgs.length) return;
+    Promise.all(imgs.map(normalizeImage)).then(function (blobs) {
+      blobs.forEach(function (b) { if (!b) return; var id = newId(); state.images[id] = b; list.push({ img: id, caption: "" }); });
+      save(); render();
+    }).catch(function (e) { alert("Could not read that image: " + e); });
+  }
+  function referencedImageIds() {
+    var ids = {};
+    function grab(list) { (list || []).forEach(function (x) { if (x && x.img) ids[x.img] = true; }); }
+    allItems(function (it) {
+      var v = state.answers[it.id];
+      if (it.type === "images") grab(v);
+      if (it.type === "discrepancies") (v || []).forEach(function (d) { grab(d.original_images); grab(d.replicated_images); });
+    });
+    return ids;
+  }
+  function gcImages() {
+    // Keep images referenced anywhere in answers (including hidden follow-ups).
+    var keep = {};
+    function grab(list) { (list || []).forEach(function (x) { if (x && x.img) keep[x.img] = true; }); }
+    Object.keys(state.answers).forEach(function (k) {
+      var v = state.answers[k];
+      if (Array.isArray(v)) v.forEach(function (x) {
+        if (x && x.img) keep[x.img] = true;
+        if (x && x.original_images) { grab(x.original_images); grab(x.replicated_images); }
+      });
+    });
+    Object.keys(state.images).forEach(function (id) {
+      if (!keep[id]) { delete state.images[id]; if (urlCache[id]) { URL.revokeObjectURL(urlCache[id]); delete urlCache[id]; } }
+    });
+  }
+
+  // Paste: if focus is inside a [data-zone], images on the clipboard go there.
+  var zoneHandlers = new WeakMap();
+  document.addEventListener("paste", function (e) {
+    var a = document.activeElement;
+    var zone = a && a.closest && a.closest("[data-zone]");
+    if (!zone || !zoneHandlers.has(zone)) return;
+    var cd = e.clipboardData; if (!cd) return;
+    var files = [];
+    for (var i = 0; i < cd.items.length; i++) {
+      var it = cd.items[i];
+      if (it.kind === "file" && /^image\//.test(it.type)) files.push(it.getAsFile());
+    }
+    if (!files.length) return;
+    // Pasting into a text box: if text is also on the clipboard (e.g. a table copied
+    // from Excel), let the text through -- textual output is preferred.
+    if (a.tagName === "TEXTAREA" && cd.getData("text/plain")) return;
+    e.preventDefault();
+    zoneHandlers.get(zone)(files);
+  });
+
+  function imageZone(list, opts) {
+    opts = opts || {};
+    var fileInput = h("input", { type: "file", accept: "image/*", multiple: true, class: "hidden",
+      onchange: function () { addImages(fileInput.files, list); } });
+    var thumbs = h("div", { class: "thumbs" }, list.map(function (x, idx) {
+      return h("div", { class: "thumb" },
+        h("img", { src: imgURL(x.img), alt: x.caption || "screenshot" }),
+        h("div", { class: "row" },
+          opts.captions ? h("input", { type: "text", placeholder: "Caption (optional)", value: x.caption || "",
+            oninput: function (e) { x.caption = e.target.value; save(); } }) : h("span", { style: "flex:1" }),
+          h("button", { type: "button", class: "link", onclick: function () { list.splice(idx, 1); save(); render(); } }, "Remove")));
+    }));
+    var zone = h("div", { class: "zone", tabindex: "0", "data-zone": "" },
+      thumbs,
+      h("div", { class: "zone-help" },
+        "Click here and paste (Ctrl/Cmd+V), drag an image in, or ",
+        h("button", { type: "button", class: "small", onclick: function () { fileInput.click(); } }, "choose file"),
+        fileInput));
+    zoneHandlers.set(zone, function (files) { addImages(files, list); });
+    zone.addEventListener("dragover", function (e) { e.preventDefault(); zone.classList.add("drag"); });
+    zone.addEventListener("dragleave", function () { zone.classList.remove("drag"); });
+    zone.addEventListener("drop", function (e) { e.preventDefault(); zone.classList.remove("drag"); addImages(e.dataTransfer.files, list); });
+    return zone;
+  }
+
+  // ---------- rendering ----------
+  function arr(id) { if (!Array.isArray(state.answers[id])) state.answers[id] = []; return state.answers[id]; }
+  function set(id, v) { state.answers[id] = v; save(); }
+
+  function renderItems(items, container) {
+    (items || []).forEach(function (it) {
+      if (it.editor_only) return;
+      var el = renderItem(it);
+      if (!el) return;
+      if (it.hide_if) {   // hidden while the check box named by hide_if is ticked
+        el.setAttribute("data-hide-if", it.hide_if);
+        if (state.answers[it.hide_if]) el.classList.add("hidden");
+      }
+      container.appendChild(el);
+    });
+  }
+  function applyHideIf(id, on) {
+    document.querySelectorAll('[data-hide-if="' + id + '"]').forEach(function (el) { el.classList.toggle("hidden", !!on); });
+    updateProgress();
+  }
+
+  function fieldLabel(it, forId) {
+    return h("label", { class: "lbl" + (it.required ? " req" : ""), for: forId, html: mdInline(it.label || "") });
+  }
+
+  function renderItem(it) {
+    var v = state.answers[it.id], fid = "f-" + it.id;
+    switch (it.type) {
+      case "heading": return h("h3", { html: mdInline(it.text) });
+      case "note": return h("div", { class: "note", html: mdBlock(it.text) });
+      case "text": {
+        var locked = it.lock_if_prefilled && PRE_VALUES[it.id];
+        return h("div", { class: "field", "data-id": it.id }, fieldLabel(it, fid),
+          h("input", { type: "text", id: fid, value: v || "", placeholder: it.placeholder || "", readonly: !!locked,
+            oninput: function (e) { set(it.id, e.target.value); } }));
+      }
+      case "textarea":
+        return h("div", { class: "field", "data-id": it.id }, fieldLabel(it, fid),
+          it.hint ? h("p", { class: "hint", html: mdInline(it.hint) }) : null,
+          h("textarea", { id: fid, class: it.code ? "code" : "", spellcheck: it.code ? "false" : null, value: v || "",
+            oninput: function (e) { set(it.id, e.target.value); } }));
+      case "check": {
+        var kids = it.children ? h("div", { class: "children" + (v ? "" : " hidden") }) : null;
+        if (kids) renderItems(it.children, kids);
+        var whyId = it.id + "__why";
+        var why = it.explain_if_unchecked ? h("div", { class: "why" + (v ? " hidden" : "") },
+          h("textarea", { rows: "2", "aria-label": "Why not ticked", value: state.answers[whyId] || "",
+            placeholder: "Not ticked? Briefly say why (optional), e.g. what is missing or where it is.",
+            oninput: function (e) { set(whyId, e.target.value); } })) : null;
+        return h("div", { "data-id": it.id },
+          h("label", { class: "check" },
+            h("input", { type: "checkbox", checked: !!v, onchange: function (e) {
+              set(it.id, e.target.checked);
+              applyHideIf(it.id, e.target.checked);
+              if (kids) kids.classList.toggle("hidden", !e.target.checked);
+              if (why) why.classList.toggle("hidden", e.target.checked); } }),
+            h("span", { html: mdInline(it.label) })),
+          it.note ? h("div", { class: "note children", html: mdBlock(it.note) }) : null,
+          why,
+          kids);
+      }
+      case "choice": {
+        var fu = null;
+        if (it.followup) { fu = h("div", { class: "followup" + (v === it.followup.when ? "" : " hidden") }); renderItems(it.followup.items, fu); }
+        return h("fieldset", { "data-id": it.id },
+          h("legend", { class: it.required ? "req" : "", html: mdInline(it.label) }),
+          h("div", { class: "radios" }, it.options.map(function (o) {
+            return h("label", null, h("input", { type: "radio", name: fid, value: o, checked: v === o, onchange: function () {
+              set(it.id, o); if (fu) fu.classList.toggle("hidden", o !== it.followup.when); updateProgress(); } }), o);
+          })),
+          fu);
+      }
+      case "table": {
+        var rows = arr(it.id);
+        var tbl = h("table", { class: "rows" },
+          h("thead", null, h("tr", null, it.columns.map(function (c) { return h("th", null, c.label); }), h("th"))),
+          h("tbody", null, rows.map(function (r, ri) {
+            return h("tr", null, it.columns.map(function (c) {
+              return h("td", null, h("input", { type: "text", value: r[c.id] || "", "aria-label": c.label,
+                oninput: function (e) { r[c.id] = e.target.value; save(); } }));
+            }), h("td", null, h("button", { type: "button", class: "link", onclick: function () { rows.splice(ri, 1); save(); render(); } }, "✕")));
+          })));
+        return h("div", { class: "field", "data-id": it.id }, h("div", { class: "lbl" }, it.label),
+          h("div", { class: "tablewrap" }, tbl),
+          h("button", { type: "button", class: "small", onclick: function () {
+            var r = {}; it.columns.forEach(function (c) { r[c.id] = ""; }); rows.push(r); save(); render(); } }, "+ Add row"));
+      }
+      case "images":
+        return h("div", { class: "field", "data-id": it.id }, h("div", { class: "lbl" }, it.label), imageZone(arr(it.id), { captions: true }));
+      case "discrepancies": {
+        var list = arr(it.id);
+        return h("div", { class: "field", "data-id": it.id },
+          h("div", { class: "lbl" }, it.label),
+          it.hint ? h("p", { class: "hint", html: mdInline(it.hint) }) : null,
+          list.map(function (d, di) {
+            d.original_images = d.original_images || []; d.replicated_images = d.replicated_images || [];
+            function side(title, textKey, imgKey) {
+              var s = h("div", { class: "side", "data-zone": "" },
+                h("div", { class: "lbl" }, title),
+                imageZone(d[imgKey]),
+                h("textarea", { class: "code", spellcheck: "false", placeholder: "…or paste textual output here", value: d[textKey] || "",
+                  oninput: function (e) { d[textKey] = e.target.value; save(); } }));
+              zoneHandlers.set(s, function (files) { addImages(files, d[imgKey]); });
+              return s;
+            }
+            return h("div", { class: "disc" },
+              h("div", { class: "disc-head" },
+                h("span", { class: "num" }, "#" + (di + 1)),
+                h("input", { type: "text", placeholder: "Which result? e.g. Table 3, column 2", value: d.target || "",
+                  oninput: function (e) { d.target = e.target.value; save(); } }),
+                h("button", { type: "button", class: "link", onclick: function () {
+                  if (confirm("Remove discrepancy #" + (di + 1) + "?")) { list.splice(di, 1); save(); render(); } } }, "Remove")),
+              h("div", { class: "pair" },
+                side("Original (paper)", "original_text", "original_images"),
+                side("Replication (your output)", "replicated_text", "replicated_images")),
+              h("label", { class: "lbl", style: "margin-top:8px" }, "Comment"),
+              h("textarea", { value: d.comment || "", placeholder: "What differs and by how much? Any idea why?",
+                oninput: function (e) { d.comment = e.target.value; save(); } }));
+          }),
+          h("button", { type: "button", onclick: function () {
+            list.push({ target: "", original_images: [], original_text: "", replicated_images: [], replicated_text: "", comment: "" });
+            save(); render();
+          } }, "+ Add discrepancy"));
+      }
+    }
+    return null;
+  }
+
+  function render() {
+    var y = window.scrollY;
+    formEl.innerHTML = "";
+    SCHEMA.sections.forEach(function (sec) {
+      var card = h("section", { class: "card", id: "s-" + sec.id }, h("h2", null, sec.title));
+      if (sec.id === "ident") {
+        var grid = h("div", { class: "ident" });
+        sec.items.forEach(function (it) {
+          var el = renderItem(it), lab = el.querySelector("label"), inp = el.querySelector("input");
+          grid.appendChild(lab); grid.appendChild(inp);
+        });
+        card.appendChild(grid);
+      } else renderItems(sec.items, card);
+      formEl.appendChild(card);
+    });
+    var t = [state.answers.ms_number, state.answers.round].filter(Boolean).join(" · ");
+    document.getElementById("hdr-title").textContent = "Reproducibility Report" + (t ? " · " + t : "");
+    updateProgress();
+    window.scrollTo(0, y);
+  }
+
+  // ---------- zip (write: stored; read: stored + deflate) ----------
+  var CRC = (function () { var t = new Uint32Array(256); for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u8) { var c = 0xFFFFFFFF; for (var i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function makeZip(files) {
+    var enc = new TextEncoder(), parts = [], central = [], offset = 0;
+    var d = new Date(), dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1),
+        dosDate = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    files.forEach(function (f) {
+      var name = enc.encode(f.name), data = f.data, crc = crc32(data);
+      var lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+      lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true); lh.setUint32(14, crc, true);
+      lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+      parts.push(lh.buffer, name, data);
+      var ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+      ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true); ch.setUint32(16, crc, true);
+      ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true);
+      ch.setUint32(42, offset, true);
+      central.push(ch.buffer, name);
+      offset += 30 + name.length + data.length;
+    });
+    var cdSize = central.reduce(function (s, p) { return s + p.byteLength; }, 0);
+    var end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+    return new Blob(parts.concat(central, [end.buffer]), { type: "application/zip" });
+  }
+  function readZip(buf) {
+    var dv = new DataView(buf), u8 = new Uint8Array(buf), dec = new TextDecoder(), eocd = -1;
+    for (var i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) return Promise.reject(new Error("not a zip file"));
+    var n = dv.getUint16(eocd + 10, true), p = dv.getUint32(eocd + 16, true), out = {}, jobs = [];
+    for (var k = 0; k < n; k++) {
+      var method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true),
+          nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true),
+          lho = dv.getUint32(p + 42, true), name = dec.decode(u8.subarray(p + 46, p + 46 + nlen));
+      var start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+      var raw = u8.slice(start, start + csize);
+      (function (name, method, raw) {
+        if (method === 0) out[name] = raw;
+        else if (method === 8) jobs.push(new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw")))
+          .arrayBuffer().then(function (b) { out[name] = new Uint8Array(b); }));
+      })(name, method, raw);
+      p += 46 + nlen + elen + clen;
+    }
+    return Promise.all(jobs).then(function () { return out; });
+  }
+
+  // ---------- export / import ----------
+  function exportAnswers() {
+    var files = [], fileOf = {}, count = 0;
+    function ref(list) {
+      return (list || []).filter(function (x) { return state.images[x.img]; }).map(function (x) {
+        if (!fileOf[x.img]) { count++; fileOf[x.img] = "img-" + String(count).padStart(3, "0") + ".png"; files.push({ id: x.img, name: fileOf[x.img] }); }
+        var o = { file: fileOf[x.img] }; if (x.caption) o.caption = x.caption; return o;
+      });
+    }
+    var out = {};
+    allItems(function (it) {
+      var whyId = it.id + "__why";
+      if (it.explain_if_unchecked && state.answers[whyId] && state.answers[whyId].trim()) out[whyId] = state.answers[whyId];
+      if (!it.id || !(it.id in state.answers)) return;
+      var v = state.answers[it.id];
+      if (it.type === "images") v = ref(v);
+      else if (it.type === "discrepancies") v = (v || []).map(function (d) {
+        return { target: d.target || "", original_images: ref(d.original_images), original_text: d.original_text || "",
+          replicated_images: ref(d.replicated_images), replicated_text: d.replicated_text || "", comment: d.comment || "" };
+      });
+      out[it.id] = v;
+    });
+    return { answers: out, files: files };
+  }
+  function importAnswers(answers, blobForFile) {
+    var a = JSON.parse(JSON.stringify(answers || {})), images = {};
+    function conv(list) {
+      return (list || []).map(function (x) {
+        var b = blobForFile(x.file); if (!b) return null;
+        var id = newId(); images[id] = b; return { img: id, caption: x.caption || "" };
+      }).filter(Boolean);
+    }
+    allItems(function (it) {
+      var v = a[it.id]; if (v == null) return;
+      if (it.type === "images") a[it.id] = conv(v);
+      if (it.type === "discrepancies") v.forEach(function (d) { d.original_images = conv(d.original_images); d.replicated_images = conv(d.replicated_images); });
+    });
+    return { answers: a, images: images };
+  }
+  function applyLocked() {
+    Object.keys(PRE_VALUES).forEach(function (k) { if (PRE_VALUES[k]) state.answers[k] = PRE_VALUES[k]; });
+  }
+
+  document.getElementById("btn-export").addEventListener("click", function () {
+    var miss = missingRequired();
+    document.querySelectorAll(".missing").forEach(function (e) { e.classList.remove("missing"); });
+    var go = function () { doExport(); };
+    if (!miss.length) return go();
+    var ul = document.getElementById("missing-list"); ul.innerHTML = "";
+    miss.forEach(function (it) {
+      var el = document.querySelector('[data-id="' + it.id + '"]') || document.getElementById("f-" + it.id);
+      if (el) el.classList.add("missing");
+      ul.appendChild(h("li", null, labelText(it)));
+    });
+    var dlg = document.getElementById("dlg-missing");
+    dlg.querySelectorAll("[data-close]").forEach(function (b) {
+      b.onclick = function () { dlg.close(); if (b.dataset.close === "ok") go(); };
+    });
+    dlg.showModal();
+  });
+
+  function doExport() {
+    var ex = exportAnswers();
+    var report = {
+      template_version: SCHEMA.template_version,
+      case_id: CASE_ID || null,
+      form_generated_at: PREFILL.generated_at || null,
+      exported_at: new Date().toISOString(),
+      answers: ex.answers
+    };
+    var enc = new TextEncoder();
+    Promise.all(ex.files.map(function (f) {
+      return state.images[f.id].arrayBuffer().then(function (b) { return { name: "images/" + f.name, data: new Uint8Array(b) }; });
+    })).then(function (imgFiles) {
+      var zip = makeZip([{ name: "report.json", data: enc.encode(JSON.stringify(report, null, 2)) }].concat(imgFiles));
+      var base = (CASE_ID || [state.answers.ms_number || "report", state.answers.round].filter(Boolean).join("-")).replace(/[^A-Za-z0-9._-]+/g, "_");
+      var a = h("a", { href: URL.createObjectURL(zip), download: base + "-submission.zip" });
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
+
+  var fileImport = document.getElementById("file-import");
+  document.getElementById("btn-import").addEventListener("click", function () { fileImport.click(); });
+  fileImport.addEventListener("change", function () {
+    var f = fileImport.files[0]; if (!f) return;
+    f.arrayBuffer().then(readZip).then(function (files) {
+      if (!files["report.json"]) throw new Error("report.json not found in zip");
+      var rep = JSON.parse(new TextDecoder().decode(files["report.json"]));
+      if (!confirm("Replace everything in this form with the contents of " + f.name + "?")) return;
+      var imp = importAnswers(rep.answers, function (name) {
+        var d = files["images/" + name]; return d ? new Blob([d], { type: "image/png" }) : null;
+      });
+      state.answers = imp.answers; state.images = imp.images; applyLocked();
+      save(); render();
+    }).catch(function (e) { alert("Could not import: " + e.message); })
+      .then(function () { fileImport.value = ""; });
+  });
+
+  // ---------- startup ----------
+  function dataURLToBlob(u) {
+    var m = /^data:([^;]+);base64,(.*)$/.exec(u || ""); if (!m) return null;
+    var bin = atob(m[2]), a = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    return new Blob([a], { type: m[1] });
+  }
+  document.getElementById("footer").textContent = "EctJ reporting template " + SCHEMA.template_version +
+    (PREFILL.generated_at ? " · form generated " + PREFILL.generated_at.slice(0, 10) : "");
+
+  dbGet(DRAFT_KEY).catch(function () { return null; }).then(function (draft) {
+    if (draft && draft.answers) {
+      state.answers = draft.answers; state.images = draft.images || {};
+      banner("Restored your saved draft from " + new Date(draft.savedAt).toLocaleString() + ".");
+    } else if (PREFILL.previous && PREFILL.previous.answers) {
+      var imp = importAnswers(PREFILL.previous.answers, function (n) { return dataURLToBlob((PREFILL.previous.images || {})[n]); });
+      state.answers = imp.answers; state.images = imp.images;
+      banner("This is a new round. Your computational setup was copied from the <b>" + esc(PREFILL.previous.round || "previous") +
+        "</b> report; everything else starts empty, so please check the new package from scratch.");
+    }
+    if (PREFILL.previous) {
+      var rnd = esc(PREFILL.previous.round || "the previous round"), iss = PREFILL.previous.issues || [];
+      banner(iss.length
+        ? "<b>Issues raised in " + rnd + "</b>: please check that each one is fixed in the new package." +
+          "<ul>" + iss.map(function (x) { return "<li>" + mdInline(x) + "</li>"; }).join("") + "</ul>"
+        : "No issues were recorded in " + rnd + ".");
+    }
+    applyLocked();
+    statusEl.textContent = draft ? "Saved in this browser" : "Changes are saved in this browser as you type";
+    render();
+  });
+})();
+</script>
+</body>
+</html>

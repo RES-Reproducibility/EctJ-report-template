@@ -47,6 +47,7 @@ filters:
     ```
     ├── 1-paper
     ├── 2-onlineappendix
+    ├── README.pdf
     ├── 3-replication-package.zip
     └── 4-confidential-data-not-for-publication.zip  (Optional)
     ```
@@ -95,25 +96,42 @@ Datasets with unclear sourcing:
 
 ### Used Datasets
 
-*Check all applicable boxes.*
+**What kind of paper is it?** *Check all applicable boxes.*
 
--   [ ] Empirical with available data.
-    -   [ ] All raw datasets are included (main text and appendices, including online), along with the cleaning and analysis codes.
-    -   [ ] A copy of all datasets in non-proprietary format (ASCII, csv,etc.) is included.
--   [ ] Empirical with simulated/synthetic data.
-    -   [ ] The simulated/synthetic data to produce all tables and figures in the paper is included.
-    -   [ ] A copy of all datasets in non-proprietary format (ASCII, csv,etc.) is included.
-    -   [ ] A data exemption at the time of first submission was granted (*to be ticked by the Data Editor*).
--   [ ] The paper only includes simulations.
--   [ ] Experimental.
-    -   [ ] All raw datasets are included (main text and appendices, including online), along with the cleaning and analysis codes.
-    -   [ ] A copy of all datasets in non-proprietary format (ASCII, csv,etc.) is included.
+-   [ ] Uses observational / secondary data.
+-   [ ] Uses experimental data collected by the authors. The following documents are included (if these files are part of the paper or of an appendix, the authors should have copied them again in a separate document included in the replication package):
+    -   [ ] A PDF copy of the IRB approval.
+    -   [ ] A PDF document outlining the design of the experiment, including information on the selection and eligibility of participants.
+    -   [ ] A PDF copy of the instructions given to participants in both original language and an English translation.
+    -   [ ] Raw data collected from the experiment, including a copy in non-proprietary format (ASCII, csv, etc.).
+-   [ ] The paper only includes simulations (no data). *If ticked, skip the next question.*
 
-    Also, the following documents are included (if these files are part of the paper or of an appendix, the authors should have copied them again in a separate document included in the replication package):
-    - \[ \] A PDF copy of the IRB approval.
-    - \[ \] A PDF document outlining the design of the experiment, including information on the selection and eligibility of participants.
-    - \[ \] A PDF copy of the instructions given to participants in both original language and an English translation.
-    - \[ \] Raw data collected from the experiment, including a copy in non-proprietary format (ASCII, csv, etc.).
+**How was the data provided to the Journal?** *Check all applicable boxes. If some datasets were provided one way and others another way, tick each that applies.*
+
+-   [ ] **A** (available): The data are included in the replication package.
+    -   [ ] All raw datasets are included (main text and appendices, including online), along with the cleaning and analysis codes.
+    -   [ ] A copy of all datasets in non-proprietary format (ASCII, csv, etc.) is included.
+-   [ ] **T** (temporary access): Restricted data, not in the package, to which the Journal was given temporary access.
+    -   Which datasets, and how was access provided?
+    -   [ ] The codes for these parts are included in the replication package.
+    -   [ ] The `ReadMe` explains how others can obtain access to these data.
+-   [ ] **S** (synthetic): Restricted data, replaced by a simulated/synthetic dataset included in the package.
+    -   [ ] The simulated/synthetic data to produce **all** tables and figures in the paper is included (the numbers are not expected to match).
+    -   [ ] A copy of all datasets in non-proprietary format (ASCII, csv, etc.) is included.
+    -   [ ] The `ReadMe` explains how to obtain the real data.
+-   [ ] **N** (not available): Restricted data, not provided in any form.
+    -   [ ] The `ReadMe` clearly indicates which results could not be checked by the Journal.
+    -   Results that could not be checked (table/figure, dataset, reason):
+-   [ ] A data exemption at the time of first submission was granted (*to be ticked by the Data Editor*).
+
+**What was checked?** *Leave both unticked if all results were checked with the full code.*
+
+-   [ ] **P** (partial): The checks were run on a simplified version of the code, given the highly demanding nature of the algorithms.
+    -   [ ] The simplified code is included in the replication package.
+    -   How was the code simplified?
+-   [ ] **P2** (partial 2): Only a subset of the results was checked, given the highly demanding nature of the algorithms.
+    -   [ ] The `ReadMe` clearly indicates which results were checked.
+    -   Which results were checked?
 
 
 ## Reproducibility Checks

@@ -1,0 +1,192 @@
+{
+  "template_version": "v2.3-form",
+  "title": "Econometrics Journal Reproducibility Report",
+  "sections": [
+    {
+      "id": "ident",
+      "title": "Paper Identification",
+      "items": [
+        { "type": "text", "id": "ms_number", "label": "MS Number", "required": true, "lock_if_prefilled": true },
+        { "type": "text", "id": "round", "label": "Round", "placeholder": "R1", "required": true, "lock_if_prefilled": true },
+        { "type": "text", "id": "authors", "label": "Author(s)", "required": true, "lock_if_prefilled": true },
+        { "type": "text", "id": "title", "label": "Paper Title", "required": true, "lock_if_prefilled": true },
+        { "type": "text", "id": "replicator", "label": "Replicator", "required": true, "omit_from_report": true }
+      ]
+    },
+    {
+      "id": "meta",
+      "title": "Metadata Check",
+      "items": [
+        { "type": "heading", "text": "Folder Structure and `ReadMe`" },
+        {
+          "type": "check", "id": "folder_ok", "explain_if_unchecked": true, "label": "Folder structure is correct, i.e. it looks like",
+          "note": "```\n├── 1-paper\n├── 2-onlineappendix\n├── README.pdf\n├── 3-replication-package.zip\n└── 4-confidential-data-not-for-publication.zip  (Optional)\n```"
+        },
+        { "type": "note", "text": "The `ReadMe` is adequate and includes **all** of the following items:" },
+        { "type": "check", "id": "readme_pdf", "explain_if_unchecked": true, "label": "It is in PDF format." },
+        { "type": "check", "id": "readme_content", "explain_if_unchecked": true, "label": "Description of the content of the replication package." },
+        { "type": "check", "id": "readme_das", "explain_if_unchecked": true, "label": "Data availability statement (description of the origin of all *raw* data and how to obtain access to them)" },
+        {
+          "type": "check", "id": "readme_rights", "explain_if_unchecked": true, "label": "A Statement about Rights (as relevant):",
+          "note": "> 1. I certify that the author(s) of the manuscript have legitimate access to and permission to use the data used in this manuscript.\n> 2. I certify that the author(s) of the manuscript have documented permission to redistribute/publish the data contained within this replication package. Appropriate permissions are documented in the LICENSE.txt file (if applicable)."
+        },
+        { "type": "check", "id": "readme_instructions", "explain_if_unchecked": true, "label": "Precise instructions on how to run the code" },
+        { "type": "check", "id": "readme_output", "explain_if_unchecked": true, "label": "Indications on where to find the output saved/displayed." },
+        { "type": "check", "id": "readme_software", "explain_if_unchecked": true, "label": "Software used (including software version + OS)." },
+        { "type": "check", "id": "readme_packages", "explain_if_unchecked": true, "label": "All packages and libraries that need to be installed." },
+        { "type": "check", "id": "readme_runtime", "explain_if_unchecked": true, "label": "Expected running time (even if it is a few seconds)." },
+        { "type": "check", "id": "readme_citations", "explain_if_unchecked": true, "label": "Data citations." },
+        { "type": "textarea", "id": "readme_comments", "label": "Comments on the `ReadMe` (optional)", "hint": "Anything missing or unclear. Markdown is allowed." },
+
+        { "type": "heading", "text": "Data Citations" },
+        { "type": "note", "text": "Are the data correctly cited:" },
+        { "type": "check", "id": "cite_paper", "explain_if_unchecked": true, "hide_if": "cite_na", "label": "In the paper." },
+        { "type": "check", "id": "cite_readme", "explain_if_unchecked": true, "hide_if": "cite_na", "label": "In the `ReadMe`." },
+        { "type": "check", "id": "cite_na", "label": "Not applicable (the paper is not empirical)." },
+        {
+          "type": "choice", "id": "sources_documented", "required": true,
+          "label": "Is the source of each dataset clearly documented, i.e. a DOI where available, or otherwise a full and verifiable citation to the raw data including an access date if web-based?",
+          "options": ["Yes.", "No."],
+          "followup": {
+            "when": "No.",
+            "items": [
+              {
+                "type": "table", "id": "unclear_datasets", "label": "Datasets with unclear sourcing",
+                "columns": [
+                  { "id": "dataset", "label": "Dataset" },
+                  { "id": "source", "label": "Source / Citation" },
+                  { "id": "notes", "label": "Notes" }
+                ]
+              }
+            ]
+          }
+        },
+
+        { "type": "heading", "text": "Used Datasets" },
+        { "type": "note", "text": "**What kind of paper is it?** *Tick all that apply.*" },
+        { "type": "check", "id": "ds_observational", "label": "Uses observational / secondary data." },
+        {
+          "type": "check", "id": "ds_experimental", "label": "Uses experimental data collected by the authors.",
+          "children": [
+            { "type": "note", "text": "The following documents are included (if these files are part of the paper or of an appendix, the authors should have copied them again in a separate document included in the replication package):" },
+            { "type": "check", "id": "ds_exp_irb", "explain_if_unchecked": true, "label": "A PDF copy of the IRB approval." },
+            { "type": "check", "id": "ds_exp_design", "explain_if_unchecked": true, "label": "A PDF document outlining the design of the experiment, including information on the selection and eligibility of participants." },
+            { "type": "check", "id": "ds_exp_instructions", "explain_if_unchecked": true, "label": "A PDF copy of the instructions given to participants in both original language and an English translation." },
+            { "type": "check", "id": "ds_exp_rawdata", "explain_if_unchecked": true, "label": "Raw data collected from the experiment, including a copy in non-proprietary format (ASCII, csv, etc.)." }
+          ]
+        },
+        { "type": "check", "id": "ds_simulations", "label": "The paper only includes simulations (no data)." },
+
+        { "type": "note", "hide_if": "ds_simulations", "text": "**How was the data provided to the Journal?** *Tick all that apply. If some datasets were provided one way and others another way, tick each that applies.*" },
+        {
+          "type": "check", "id": "ds_available", "hide_if": "ds_simulations", "label": "**A** (available): The data are included in the replication package.",
+          "children": [
+            { "type": "check", "id": "ds_empirical_raw", "explain_if_unchecked": true, "label": "All raw datasets are included (main text and appendices, including online), along with the cleaning and analysis codes." },
+            { "type": "check", "id": "ds_empirical_nonprop", "explain_if_unchecked": true, "label": "A copy of all datasets in non-proprietary format (ASCII, csv, etc.) is included." }
+          ]
+        },
+        {
+          "type": "check", "id": "ds_temporary", "hide_if": "ds_simulations", "label": "**T** (temporary access): Restricted data, not in the package, to which the Journal was given temporary access.",
+          "children": [
+            { "type": "textarea", "id": "ds_temporary_details", "label": "Which datasets, and how was access provided?", "hint": "E.g. secure enclave, data provider, direct transfer from the authors." },
+            { "type": "check", "id": "ds_temporary_code", "explain_if_unchecked": true, "label": "The codes for these parts are included in the replication package." },
+            { "type": "check", "id": "ds_temporary_readme", "explain_if_unchecked": true, "label": "The `ReadMe` explains how others can obtain access to these data." }
+          ]
+        },
+        {
+          "type": "check", "id": "ds_synthetic", "hide_if": "ds_simulations", "label": "**S** (synthetic): Restricted data, replaced by a simulated/synthetic dataset included in the package.",
+          "children": [
+            { "type": "check", "id": "ds_synthetic_included", "explain_if_unchecked": true, "label": "The simulated/synthetic data to produce **all** tables and figures in the paper is included (the numbers are not expected to match)." },
+            { "type": "check", "id": "ds_synthetic_nonprop", "explain_if_unchecked": true, "label": "A copy of all datasets in non-proprietary format (ASCII, csv, etc.) is included." },
+            { "type": "check", "id": "ds_synthetic_readme", "explain_if_unchecked": true, "label": "The `ReadMe` explains how to obtain the real data." }
+          ]
+        },
+        {
+          "type": "check", "id": "ds_notavailable", "hide_if": "ds_simulations", "label": "**N** (not available): Restricted data, not provided in any form.",
+          "children": [
+            { "type": "check", "id": "ds_notavailable_readme", "explain_if_unchecked": true, "label": "The `ReadMe` clearly indicates which results could not be checked by the Journal." },
+            {
+              "type": "table", "id": "ds_notavailable_results", "label": "Results that could not be checked",
+              "columns": [
+                { "id": "result", "label": "Result (table/figure)" },
+                { "id": "dataset", "label": "Dataset" },
+                { "id": "reason", "label": "Reason" }
+              ]
+            }
+          ]
+        },
+        { "type": "check", "id": "ds_exemption", "editor_only": true, "label": "A data exemption at the time of first submission was granted (*to be ticked by the Data Editor*)." },
+
+        { "type": "note", "text": "**What was checked?** *Leave both unticked if all results were checked with the full code.*" },
+        {
+          "type": "check", "id": "check_simplified", "label": "**P** (partial): The checks were run on a simplified version of the code, given the highly demanding nature of the algorithms.",
+          "children": [
+            { "type": "check", "id": "check_simplified_included", "explain_if_unchecked": true, "label": "The simplified code is included in the replication package." },
+            { "type": "textarea", "id": "check_simplified_details", "label": "How was the code simplified? (optional)", "hint": "E.g. fewer bootstrap replications, coarser grid. Markdown is allowed." }
+          ]
+        },
+        {
+          "type": "check", "id": "check_subset", "label": "**P2** (partial 2): Only a subset of the results was checked, given the highly demanding nature of the algorithms.",
+          "children": [
+            { "type": "check", "id": "check_subset_readme", "explain_if_unchecked": true, "label": "The `ReadMe` clearly indicates which results were checked." },
+            { "type": "textarea", "id": "check_subset_details", "label": "Which results were checked?", "hint": "E.g. Tables 1-3 and Figure 2. Markdown is allowed." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "setup",
+      "title": "Reproducibility Checks",
+      "items": [
+        { "type": "note", "text": "Replicator's computational setup:" },
+        { "type": "text", "id": "setup_os", "carry_over": true, "label": "Operating System", "placeholder": "e.g. Windows 10, Mac OS 13.4, nuvolos", "required": true },
+        { "type": "text", "id": "setup_cpu", "carry_over": true, "label": "CPU", "placeholder": "e.g. Apple M1 Pro, Intel Core i7", "required": true },
+        { "type": "text", "id": "setup_ram", "carry_over": true, "label": "RAM", "placeholder": "e.g. 16 GB", "required": true },
+        { "type": "text", "id": "setup_software", "carry_over": true, "label": "Software version", "placeholder": "e.g. Stata 18 MP, R 4.5.2, Matlab 2025a", "required": true }
+      ]
+    },
+    {
+      "id": "runs",
+      "title": "Does the package run through?",
+      "items": [
+        {
+          "type": "choice", "id": "runs", "label": "Does the package run through?", "hide_label_in_report": true, "required": true,
+          "options": ["Yes.", "No."],
+          "followup": {
+            "when": "No.",
+            "items": [
+              { "type": "textarea", "id": "runs_comments", "label": "What went wrong?", "hint": "Which script failed, what you tried. Markdown is allowed." },
+              { "type": "textarea", "id": "runs_log", "label": "Error output (pasted verbatim)", "code": true, "hint": "Copy and paste from the Stata/R/Matlab console. Rendered as a code block." },
+              { "type": "images", "id": "runs_images", "label": "Screenshots (optional)" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "title": "Does it produce the results in the paper?",
+      "items": [
+        {
+          "type": "choice", "id": "reproduces", "label": "Does it produce the results in the paper?", "hide_label_in_report": true, "required": true,
+          "options": ["Yes.", "No."],
+          "followup": {
+            "when": "No.",
+            "items": [
+              { "type": "textarea", "id": "results_comments", "label": "General comments", "hint": "Markdown is allowed." },
+              { "type": "discrepancies", "id": "discrepancies", "label": "Discrepancies",
+                "hint": "Add one entry per table/figure that differs. For each, paste a screenshot of the original from the paper and of your result (Ctrl/Cmd+V into the box), or paste textual output. Textual output is preferred for tables." }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "other",
+      "title": "Additional Comments",
+      "items": [
+        { "type": "textarea", "id": "other_comments", "label": "Anything else the Data Editor should know (optional)", "hide_label_in_report": true }
+      ]
+    }
+  ]
+}
